@@ -560,7 +560,7 @@ def decode(read, va):
             three = window[pos]
             pos += 1
             if three == 0xF6 and bool(rep) != bool(opsize) and not repne:
-                # ADOX (F3 0F 38 F6, CF chain) / ADCX (66 0F 38 F6, OF
+                # ADOX (F3 0F 38 F6, OF chain) / ADCX (66 0F 38 F6, CF
                 # chain): 32-bit, or 64-bit with REX.W; the 66 is the
                 # mandatory ADCX prefix, never a 16-bit operand size.
                 reg, rm = modrm()
@@ -1037,7 +1037,7 @@ class Machine:
         elif op in ("adox", "adcx"):
             # Only the chain flag is read and written; every other flag
             # (including the other chain's) is preserved.
-            flag = "cf" if op == "adox" else "of"
+            flag = "of" if op == "adox" else "cf"
             self.require_flags((flag,))
             total = self.get(row.a, width) + self.get(row.b, width) + int(getattr(self, flag))
             self.put(row.a, width, total)
