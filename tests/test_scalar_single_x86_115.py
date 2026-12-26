@@ -40,6 +40,12 @@ class ScalarSingleTests(unittest.TestCase):
         self.assertEqual(self.run_op(0x5D, f32(5.5), f32(2.0)), f32(2.0))
         self.assertEqual(self.run_op(0x5F, f32(5.5), f32(2.0)), f32(5.5))
 
+    def test_overflow_yields_signed_infinity(self):
+        self.assertEqual(self.run_op(0x59, f32(3e38), f32(2.0)), 0x7F800000)
+        self.assertEqual(self.run_op(0x59, f32(-3e38), f32(2.0)), 0xFF800000)
+        self.assertEqual(self.run_op(0x5C, f32(3e38), f32(-3e38)), 0x7F800000)
+        self.assertEqual(self.run_op(0x5C, f32(-3e38), f32(3e38)), 0xFF800000)
+
     def test_min_max_nan_and_zero(self):
         snan = 0x7F800001
         self.assertEqual(self.run_op(0x5D, f32(1.0), snan), snan | 0x400000)

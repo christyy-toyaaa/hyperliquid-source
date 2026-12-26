@@ -1591,8 +1591,13 @@ class Machine:
                 result = (left_bits if left != left else right_bits) | 0x400000
             else:
                 value = left * right if op == "mulss" else left - right
-                result = (0xFFC00000 if value != value else
-                          struct.unpack("<I", struct.pack("<f", value))[0])
+                try:
+                    result = (0xFFC00000 if value != value else
+                              struct.unpack("<I", struct.pack("<f", value))[0])
+                except OverflowError:
+                    # Finite result beyond float32 range: hardware
+                    # yields signed infinity, not an exception.
+                    result = 0xFF800000 if value < 0 else 0x7F800000
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
